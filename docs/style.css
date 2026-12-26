@@ -85,7 +85,7 @@ summary { cursor: pointer; font-weight: 600; min-height: 32px; }
 #raw { padding-top: 8px; }
 #raw dd { font: 14px/1.5 var(--mono); }
 
-.grow { flex: 1; }
+.grow { flex: 1 1 150px; }
 .photo { width: 140px; aspect-ratio: 1; object-fit: cover; border-radius: 12px; }
 .pets { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 210px), 1fr)); gap: 16px; }
 .pets button { width: 100%; height: 100%; padding: 0; display: flex; flex-direction: column; align-items: stretch; justify-content: flex-start; text-align: left; overflow: hidden; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; }

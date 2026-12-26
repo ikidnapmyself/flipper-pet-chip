@@ -5,7 +5,7 @@
   const SAMPLE = { type: "FDX-B", data: "025A151904218001910000" };
   const store = ChipStore.createStore(localStorage);
   const link = "serial" in navigator ? ChipLink.createLink(navigator.serial, { onLost: () => { $("link").hidden = true; } }) : null;
-  let current = null, photo = "", busy = false, scanning = false;
+  let current = null, photo = "", unsaved = false, busy = false, scanning = false;
 
   const say = (text, state = "idle") => { $("status").textContent = text; $("scan").dataset.state = state; };
   const make = (tag, text, className) => Object.assign(document.createElement(tag), { textContent: text, className: className ?? "" });
@@ -191,6 +191,7 @@
     const animal = store.get(current.id);
     for (const name of ChipStore.FIELDS) $("form").elements[name].value = animal?.[name] ?? "";
     setPhoto(animal?.photo ?? "");
+    unsaved = false;
     $("form").hidden = false;
     $("edit").hidden = true;
     $("form").elements.name.focus();
@@ -224,16 +225,24 @@
     if (!file) return;
     try {
       const data = await shrink(file);
-      if (current === target) setPhoto(data);
+      if (current === target) { setPhoto(data); unsaved = true; }
     } catch { $("photo-note").textContent = "Can't open this photo. Use a JPEG, PNG or WebP."; }
   });
-  $("photo-remove").addEventListener("click", () => setPhoto(""));
+  $("photo-remove").addEventListener("click", () => { setPhoto(""); unsaved = true; });
+  $("form").addEventListener("input", (event) => { if (event.target !== $("photo-file")) unsaved = true; });
   $("cancel").addEventListener("click", () => { $("form").hidden = true; $("edit").hidden = false; $("edit").focus(); });
   $("form").addEventListener("submit", (event) => {
     event.preventDefault();
     try { store.save(current, { ...Object.fromEntries(new FormData($("form"))), photo }); } catch { return say("Couldn't save. This browser is blocking storage, or it's full. Try removing a photo.", "error"); }
     listMine();
     show(current);
+  });
+  $("close").addEventListener("click", () => {
+    if (!$("form").hidden && unsaved && !confirm("Close without saving your changes?")) return;
+    const place = store.all().findIndex(([id]) => id === current.id);
+    current = null;
+    $("form").hidden = $("result").hidden = true;
+    (place < 0 ? $("go") : $("mine").children[place].firstChild).focus();
   });
   $("remove").addEventListener("click", () => {
     if (!confirm("Remove this animal from your list? The chip and any file on the Flipper stay as they are.")) return;
