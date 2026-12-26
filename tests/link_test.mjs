@@ -1,0 +1,48 @@
+import assert from "node:assert/strict";
+import { encode } from "./encode.mjs";
+for (const path of ["../docs/codes.js", "../docs/chip.js", "../docs/link.js", "./fake_flipper.js"]) await import(path);
+const { createLink } = globalThis.ChipLink;
+const card = `FDX-B ${encode({ country: 528, national: 42n })}`;
+const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+const files = { "My cat.rfid": "Filetype: Flipper RFID key\nVersion: 1\nKey type: FDX-B\nData: 00 11\n", "b.rfid": "x\n", "note.txt": "no" };
+const flipper = fakeFlipper({ card, files }), link = createLink(flipper.serial);
+await link.connect();
+for (let i = 0; i < 3; i++) assert.equal((await link.scan()).number, "528000000000042");
+assert.deepEqual((await link.loadSaved()).map(({ name }) => name), ["My cat.rfid", "b.rfid"]);
+assert.equal((await link.loadSaved())[0].text.includes("Key type: FDX-B"), true);
+flipper.card = null;
+let started = false;
+const stopped = link.scan(() => { started = true; });
+await wait(150);
+assert.ok(started);
+await link.stop();
+assert.equal(await stopped, null);
+assert.equal(flipper.log.at(-1), "led b 0");
+const early = link.scan();
+await link.stop();
+assert.equal(await early, null);
+assert.equal(flipper.log.at(-1), "led b 0");
+flipper.card = card;
+assert.equal((await link.scan()).number, "528000000000042");
+assert.ok(flipper.log.every((command) => /^(rfid read ask$|storage (list|read) |led [gb] |vibro [01]$)/.test(command)), "only reads");
+assert.deepEqual(flipper.log.slice(-7), ["led b 255", "rfid read ask", "led b 0", "led g 255", "vibro 1", "vibro 0", "led g 0"]);
+await link.disconnect();
+assert.equal(link.connected, false);
+await link.connect();
+assert.equal((await link.scan()).number, "528000000000042");
+
+let lost = 0;
+const second = fakeFlipper({}), dropped = createLink(second.serial, { onLost: () => lost++ });
+await dropped.connect();
+const scan = assert.rejects(dropped.scan(), /unplugged/);
+await wait(150);
+second.unplug();
+await scan;
+assert.equal(lost, 1);
+
+const open = createLink(fakeFlipper({ appOpen: true }).serial);
+await open.connect();
+await assert.rejects(open.scan(), /app is open/);
+console.log("link ok");
+process.exit(0);

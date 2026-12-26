@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src data:; base-uri 'none'; form-action 'none'">
+<title>Chip Reader for Flipper Zero</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-2 -2 14 14' shape-rendering='crispEdges'%3E%3Crect x='-2' y='-2' width='14' height='14' rx='3' fill='%23ff8200'/%3E%3Cpath d='M2 0h2v3H2zM6 0h2v3H6zM0 3h2v2H0zM8 3h2v2H8zM3 4h4v1H3zM2 5h6v3H2zM1 7h8v2H1zM2 9h2v1H2zM6 9h2v1H6z' fill='%23140a00'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="site">
+  <a class="logo" href="index.html"><svg viewBox="0 0 10 10" shape-rendering="crispEdges" aria-hidden="true"><path d="M2 0h2v3H2zM6 0h2v3H6zM0 3h2v2H0zM8 3h2v2H8zM3 4h4v1H3zM2 5h6v3H2zM1 7h8v2H1zM2 9h2v1H2zM6 9h2v1H6z" fill="currentColor"/></svg>Chip Reader</a>
+  <span id="link" class="link" hidden><i></i>Flipper connected</span>
+</header>
+
+<main>
+<section class="scan" id="scan" data-state="idle" aria-labelledby="title">
+  <div class="wrap">
+    <div>
+      <h1 id="title">Read a pet chip</h1>
+      <p class="lead" id="status" role="status">Plug in your Flipper with USB and press Scan. Its light turns blue while it looks for a chip, then it buzzes when it finds one.</p>
+      <div class="row">
+        <button type="button" class="primary big" id="go">Scan</button>
+        <button type="button" class="big" id="saved">Load from Flipper</button>
+        <label class="file big">Open file<input type="file" id="file" multiple accept=".rfid,.json"></label>
+      </div>
+      <p class="small"><button type="button" class="text" id="sample">Show a sample</button></p>
+    </div>
+    <svg class="art" viewBox="0 0 320 180" aria-hidden="true">
+      <g class="waves" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round"><path d="M176 72q12 18 0 36"/><path d="M192 60q20 30 0 60"/><path d="M208 48q28 42 0 84"/></g>
+      <rect x="14" y="50" width="146" height="80" rx="14" fill="#fff" stroke="#140a00" stroke-width="5"/>
+      <rect x="28" y="62" width="70" height="40" rx="5" fill="#ff8200" stroke="#140a00" stroke-width="4"/>
+      <path d="M50 70h6v9h-6zM68 70h6v9h-6zM44 79h6v6h-6zM74 79h6v6h-6zM53 82h18v12H53z" fill="#140a00"/>
+      <circle cx="128" cy="84" r="17" fill="none" stroke="#140a00" stroke-width="5"/><circle cx="128" cy="84" r="5" fill="#140a00"/>
+      <g transform="translate(236 56)" fill="#140a00" shape-rendering="crispEdges"><path d="M14 0h14v21H14zM42 0h14v21H42zM0 21h14v14H0zM56 21h14v14H56zM21 28h28v7H21zM14 35h42v21H14zM7 49h56v14H7zM14 63h14v7H14zM42 63h14v7H42z"/></g>
+    </svg>
+  </div>
+</section>
+
+<div class="page">
+  <section id="result" class="card" hidden tabindex="-1" aria-labelledby="who">
+    <div class="head">
+      <img id="photo" class="photo" alt="" hidden>
+      <div class="grow"><p class="tag" id="kind"></p><h2 id="who"></h2></div>
+      <div class="row"><button type="button" class="primary" id="edit"></button><button type="button" id="remove">Remove</button></div>
+    </div>
+    <p class="number" id="number"></p>
+    <dl id="facts"></dl>
+    <p class="warn" id="warning"></p>
+    <form id="form" hidden>
+      <div class="row wide">
+        <img id="preview" class="photo" alt="Photo preview" hidden>
+        <label class="file"><span id="photo-label">Add photo</span><input type="file" id="photo-file" accept="image/*"></label>
+        <button type="button" id="photo-remove">Remove photo</button>
+        <p class="note" id="photo-note" role="status"></p>
+      </div>
+      <label>Name<input name="name" autocomplete="off" maxlength="80"></label>
+      <label>Species<select name="species"><option value="">Not set</option><option>Dog</option><option>Cat</option><option>Rabbit</option><option>Ferret</option><option>Horse</option><option>Bird</option><option>Reptile</option><option>Livestock</option><option>Other</option></select></label>
+      <label>Breed<input name="breed" autocomplete="off" maxlength="80"></label>
+      <label>Sex<select name="sex"><option value="">Not set</option><option>Female</option><option>Female, spayed</option><option>Male</option><option>Male, neutered</option></select></label>
+      <label>Born<input name="born" type="date"></label>
+      <label>Owner<input name="owner" autocomplete="off" maxlength="120"></label>
+      <label>Phone<input name="phone" type="tel" autocomplete="off" maxlength="40"></label>
+      <label class="wide">Notes<textarea name="notes" rows="3" maxlength="2000"></textarea></label>
+      <div class="row wide"><button class="primary">Save</button><button type="button" id="cancel">Cancel</button></div>
+    </form>
+    <div id="lookup">
+      <h3>Find the owner</h3>
+      <p>The chip only holds a number. Names and phone numbers are kept by pet registries. Each button copies the number and opens the site, so you can paste it there.</p>
+      <div class="row" id="registries">
+        <a class="btn" href="https://chipnummer.nl/" target="_blank" rel="noreferrer">Netherlands: Chipnummer</a>
+        <a class="btn" href="https://europetnet.org/" target="_blank" rel="noreferrer">Europe: Europetnet</a>
+        <a class="btn" href="https://www.aaha.org/petmicrochiplookup/" target="_blank" rel="noreferrer">US and Canada: AAHA</a>
+        <button type="button" id="copy">Copy number</button>
+      </div>
+      <p class="note" id="copied" role="status"></p>
+    </div>
+    <details><summary>Technical details</summary><dl id="raw"></dl></details>
+  </section>
+
+  <section aria-labelledby="mine-h">
+    <div class="head"><h2 id="mine-h">Your animals</h2><button type="button" id="backup">Download backup</button></div>
+    <ul class="pets" id="mine"></ul>
+    <p class="note" id="mine-note"></p>
+  </section>
+</div>
+</main>
+
+<footer class="foot"><p>Read-only. Chip Reader never writes to a chip. Not affiliated with Flipper Devices.</p></footer>
+<script src="codes.js"></script>
+<script src="chip.js"></script>
+<script src="link.js"></script>
+<script src="store.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
