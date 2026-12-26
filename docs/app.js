@@ -50,7 +50,7 @@
       : chip.damaged ? "Part of this number didn't check out. Scan again to be sure."
       : chip.issuer?.kind === "test" ? "Code 999 is for test chips. A registry won't know this number."
       : chip.type === "FDX-B" && !chip.animal ? "This chip isn't marked for animal use. Check the number before you rely on it." : "";
-    facts($("raw"), [["Chip type", chip.type], ["Marked for animals", chip.type === "FDX-B" ? (chip.animal ? "Yes" : "No") : ""], ["Raw data", chip.data.replace(/(..)(?=.)/g, "$1 ")]]);
+    facts($("raw"), [["Chip type", chip.type], ["Marked for animals", chip.type === "FDX-B" && !chip.manual ? (chip.animal ? "Yes" : "No") : ""], ["Raw data", chip.manual ? "None. The number was typed in by hand." : chip.data.replace(/(..)(?=.)/g, "$1 ")]]);
     $("result").hidden = false;
     if (focus) {
       $("result").focus({ preventScroll: true });
@@ -95,10 +95,10 @@
 
   function listMine() {
     const all = store.all();
-    $("mine").replaceChildren(...all.map(([, animal]) => card(animal, Chip.decode(animal.type, animal.data))));
+    $("mine").replaceChildren(...all.map(([, animal]) => card(animal, { ...Chip.decode(animal.type, animal.data), manual: animal.manual })));
     $("backup").hidden = !all.length;
     $("mine-note").textContent = all.length ? "Pick an animal to see, edit or remove it. The list is saved in this browser only, so download a backup to keep a copy. Open file loads it again."
-      : "None yet. Load saved chips from the Flipper, or scan one and add its details.";
+      : "None yet. Load saved chips from the Flipper, scan one, or press Add by hand.";
   }
 
   function listFiles(files, source) {
@@ -186,14 +186,37 @@
 
   $("sample").addEventListener("click", () => { say("This is a made-up chip.", "found"); show(Chip.decode(SAMPLE.type, SAMPLE.data)); });
 
-  $("edit").addEventListener("click", () => {
+  function editDetails() {
     const animal = store.get(current.id);
     for (const name of ChipStore.FIELDS) $("form").elements[name].value = animal?.[name] ?? "";
     setPhoto(animal?.photo ?? "");
     $("form").hidden = false;
     $("edit").hidden = true;
     $("form").elements.name.focus();
+  }
+  $("edit").addEventListener("click", editDetails);
+  function toggleManual(open) {
+    $("manual").hidden = !open;
+    $("manual-number").value = $("manual-error").textContent = "";
+    if (open) $("manual-number").focus();
+  }
+  $("add").addEventListener("click", () => toggleManual($("manual").hidden));
+  $("manual-cancel").addEventListener("click", () => { toggleManual(false); $("add").focus(); });
+  $("manual-number").addEventListener("input", () => { $("manual-error").textContent = ""; });
+  $("manual").addEventListener("submit", (event) => {
+    event.preventDefault();
+    let chip;
+    try { chip = Chip.fromNumber($("manual-number").value); } catch (error) {
+      $("manual-error").textContent = error.message;
+      return $("manual-number").focus();
+    }
+    const known = store.get(chip.id);
+    toggleManual(false);
+    show(known ? { ...Chip.decode(known.type, known.data), manual: known.manual } : chip);
+    if (known) return say("This chip is already in your list.", "found");
+    editDetails();
   });
+
   $("photo-file").addEventListener("change", async () => {
     const [file] = $("photo-file").files, target = current;
     $("photo-file").value = "";

@@ -29,9 +29,23 @@ assert.equal(decode("FDX-A", "80B0325476").damaged, false);
 assert.equal(decode("FDX-A", "80B0325476").number, "0030325476");
 assert.equal(decode("FDX-A", "00B0325476").damaged, true);
 
+const { fromNumber } = globalThis.Chip;
+assert.equal(fromNumber("528 1400-0012.3456").data, encode({ country: 528, national: 140000123456n }));
+assert.equal(fromNumber("528140000123456").id, chip.id);
+for (let i = 0; i < 5000; i++) {
+  const country = 1 + Math.floor(Math.random() * 999), national = Math.floor(Math.random() * 2 ** 38);
+  const number = String(country).padStart(3, "0") + String(national).padStart(12, "0");
+  assert.equal(fromNumber(number).number, number);
+}
+for (const bad of ["", "52814000012345", "5281400001234567", "52814000012345a", "528274877906944", "000000000000001"]) assert.throws(() => fromNumber(bad), bad);
+
 const memory = new Map(), storage = { getItem: (key) => memory.get(key) ?? null, setItem: (key, value) => memory.set(key, value) };
 const store = globalThis.ChipStore.createStore(storage);
 store.save(chip, { name: "Pamuk", species: "Cat", junk: "x" });
+store.save(fromNumber("981000000000007"), { name: "Typed" });
+assert.equal(store.get("981000000000007").manual, true);
+assert.equal(store.get(chip.id).manual, false);
+store.remove("981000000000007");
 const backup = store.backup();
 assert.ok(!backup.includes("junk"));
 assert.equal(JSON.parse(backup).animals[0].chip, "528140000123456");

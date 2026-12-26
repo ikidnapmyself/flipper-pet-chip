@@ -12,6 +12,8 @@ There's nothing to install on the Flipper. The page uses the Flipper's own `rfid
 2. Plug in the Flipper, close qFlipper and leave the Flipper on its home screen.
 3. Press **Scan** and hold the back of the Flipper against the animal, starting between the shoulder blades. Its light is blue while it scans. It flashes green and buzzes when it finds a chip. The Flipper's screen doesn't change.
 
+**Add by hand** takes a 15-digit chip number, so you can add a pet without scanning it. A later scan of that chip finds the same pet.
+
 **Load from Flipper** reads the chips already saved in `SD/lfrfid`. **Open file** takes `.rfid` files and Chip Reader backups. Both add pets to your list, named after their files. Details you've already saved are never overwritten by a chip file.
 
 ## What a chip holds

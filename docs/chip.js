@@ -53,6 +53,17 @@
     return chip;
   }
 
+  /* Builds the data a plain animal chip with this number would send, so a later scan lands on the same entry. */
+  function fromNumber(text) {
+    const number = text.replace(/[\s.-]/g, "");
+    if (!/^\d{15}$/.test(number)) throw new Error(/^\d*$/.test(number) ? `A chip number has 15 digits, and this has ${number.length}.` : "A chip number only has digits.");
+    const country = Number(number.slice(0, 3)), national = Number(number.slice(3));
+    if (!country || national >= 2 ** 38) throw new Error("No chip can have this number. Check it for a typo.");
+    const bits = [...national.toString(2).padStart(38, "0")].reverse().concat([...country.toString(2).padStart(10, "0")].reverse()).join("").padEnd(63, "0") + "1";
+    const data = bits.match(/.{8}/g).map((byte) => parseInt(byte, 2).toString(16).padStart(2, "0")).join("") + "000000";
+    return { ...decode("FDX-B", data), manual: true };
+  }
+
   function parseCli(text) {
     const hit = text.match(/^([A-Za-z][\w \-/.]*?) ((?:[0-9A-F]{2})+)\r?$/m);
     return hit && decode(hit[1], hit[2]);
@@ -65,5 +76,5 @@
     return decode(type, data);
   }
 
-  globalThis.Chip = { decode, parseCli, parseFile };
+  globalThis.Chip = { decode, fromNumber, parseCli, parseFile };
 })();

@@ -92,7 +92,13 @@
   </section>
 
   <section aria-labelledby="mine-h">
-    <div class="head"><h2 id="mine-h">Your animals</h2><button type="button" id="backup">Download backup</button></div>
+    <div class="head"><h2 id="mine-h">Your animals</h2><div class="row"><button type="button" class="primary" id="add">Add by hand</button><button type="button" id="backup">Download backup</button></div></div>
+    <form id="manual" class="card" hidden novalidate>
+      <label>Chip number<input id="manual-number" inputmode="numeric" autocomplete="off" maxlength="30" placeholder="528 1400 0012 3456" aria-describedby="manual-note"></label>
+      <div class="row"><button class="primary">Continue</button><button type="button" id="manual-cancel">Cancel</button></div>
+      <p class="note" id="manual-note">All 15 digits. You'll find them in the pet passport or vaccination book.</p>
+      <p class="warn" id="manual-error" role="alert"></p>
+    </form>
     <ul class="pets" id="mine"></ul>
     <p class="note" id="mine-note"></p>
   </section>

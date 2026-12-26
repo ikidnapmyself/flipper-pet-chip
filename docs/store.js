@@ -8,7 +8,7 @@
     if (!entry || typeof entry !== "object" || typeof entry.type !== "string" || typeof entry.data !== "string") return null;
     let chip;
     try { chip = Chip.decode(entry.type, entry.data); } catch { return null; }
-    const out = { type: chip.type, data: chip.data, updated: Number(entry.updated) || 0 };
+    const out = { type: chip.type, data: chip.data, updated: Number(entry.updated) || 0, manual: entry.manual === true };
     for (const name of FIELDS) out[name] = typeof entry[name] === "string" ? entry[name].slice(0, 2000) : "";
     out.photo = typeof entry.photo === "string" && entry.photo.length < PHOTO_LIMIT && PHOTO.test(entry.photo) ? entry.photo : "";
     return [chip.id, out];
@@ -25,7 +25,7 @@
       get: (id) => animals.get(id),
       all: () => [...animals].sort((a, b) => (a[1].name || "\uffff").localeCompare(b[1].name || "\uffff")),
       save(chip, details) {
-        const [id, entry] = clean({ ...details, type: chip.type, data: chip.data, updated: Date.now() });
+        const [id, entry] = clean({ ...details, type: chip.type, data: chip.data, manual: chip.manual, updated: Date.now() });
         commit(new Map(animals).set(id, entry));
       },
       /* Entries from files keep updated at 0, so a backup with real details always wins over them. */
