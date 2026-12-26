@@ -38,6 +38,7 @@
     $("form").hidden = true;
     $("lookup").hidden = !chip.pet;
     $("copied").textContent = "";
+    $("chipnummer").href = `https://chipnummer.nl/${/^\d{15}$/.test(chip.number) ? `?number=${chip.number}` : ""}`;
     facts($("facts"), [
       ["Species", animal?.species], ["Breed", animal?.breed], ["Sex", animal?.sex], ["Age", age(animal?.born)], ["Born", animal?.born],
       ["Owner", animal?.owner], ["Phone", animal?.phone],

@@ -20,7 +20,7 @@ There's nothing to install on the Flipper. The page uses the Flipper's own `rfid
 
 A pet chip holds a 15-digit number and nothing about the animal. The page shows the country or chip maker behind the number, and the temperature if the chip has a sensor. Names and owners are kept by registries, which the page links to.
 
-The list is saved in the browser's local storage for the address you open, under the chip's number. Photos are cropped square and shrunk to fit there. Another browser or port has its own list, and clearing site data deletes it, so use **Download backup**. Each record in the backup starts with the 15-digit chip number and includes the photo. Names and details never go to the chip or the Flipper, and nothing is uploaded.
+The list is saved in the browser's local storage for the address you open, under the chip's number. Photos are cropped square and shrunk to fit there. Another browser or port has its own list, and clearing site data deletes it, so use **Download backup**. Each record in the backup starts with the 15-digit chip number and includes the photo. Names and details never go to the chip or the Flipper, and nothing is uploaded. The only exception is the Chipnummer button, which passes the chip number to that site when you press it.
 
 ## Change it
 
